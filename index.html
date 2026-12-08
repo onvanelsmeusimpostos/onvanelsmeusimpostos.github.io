@@ -99,6 +99,8 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .leg span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.leg i{width:9px;height:9px;border-radius:2px;display:inline-block}
 .sheet2{margin-top:-36px;position:relative}
 .endc{margin-top:16px;padding-bottom:clamp(24px,5vw,40px);background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#13704a 65%,#3aac68 85%,#9ad66f 100%)}
+.share{text-align:center;margin-top:22px;padding:0 4px}.share-t{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.share-l{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:12px}.share-l a,.share-l button{color:var(--green);font:500 15px "Instrument Sans",sans-serif;text-decoration:underline;background:none;border:0;padding:8px 2px;cursor:pointer;min-height:44px}
 .sheet3{margin-top:14px;padding:0 4px;background:none;border-radius:0}
 </style>
 <div id="out" hidden>
@@ -150,6 +152,11 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 <div class="clk-y" id="year">0 €</div>
 <div class="tiny">A ritme mitjà de 669 € per segon. Dèficit fiscal del 2022, mètode del flux monetari.</div>
 </div>
+</section>
+<section class="share">
+<p class="share-t">Que ho sàpiga tothom</p>
+<button class="go" id="shr" type="button" style="max-width:420px">Comparteix-ho</button>
+<div class="share-l"><a id="shw" target="_blank" rel="noopener">WhatsApp</a><a id="sht" target="_blank" rel="noopener">Telegram</a><button type="button" id="shc">Copia l'enllaç</button></div>
 </section>
 <section class="sheet sheet3">
 
@@ -306,6 +313,12 @@ function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=
   const formIn=f.top<vh-80&&f.bottom>120;const resIn=shown&&$('res').getBoundingClientRect().top<vh-60;
   $('strip').classList.toggle('on',shown&&$('res').getBoundingClientRect().bottom<0);}
 addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
+const URL_='https://onvanelsmeusimpostos.github.io/',MSG='He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
+$('shw').href='https://wa.me/?text='+encodeURIComponent(MSG+' '+URL_);
+$('sht').href='https://t.me/share/url?url='+encodeURIComponent(URL_)+'&text='+encodeURIComponent(MSG);
+$('shr').addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'On van els meus impostos?',text:MSG,url:URL_});return}}catch(e){if(e&&e.name==='AbortError')return}
+  window.open($('shw').href,'_blank')});
+$('shc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(MSG+' '+URL_);$('shc').textContent='Copiat'}catch(_){$('shc').textContent='No s\u2019ha pogut copiar'}setTimeout(()=>$('shc').textContent='Copia l\u2019enllaç',2000)});
 const KEY='onvanelsmeusimpostos-v1',IDS=['sou','quota','pers','fills','llog','ibi','llum','ass','benz','gast'];
 function save(){try{const d={S};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
