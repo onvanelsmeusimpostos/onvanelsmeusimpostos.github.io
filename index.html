@@ -71,6 +71,7 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .tx td{text-align:right;padding:7px 0 7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tx td:first-child{white-space:normal}.tx .nil{color:var(--faint)}.tx .nt{color:var(--green);font-weight:600}.tx tfoot td{font-weight:600;border-bottom:0;padding-top:9px}
 @media(max-width:380px){.tx{font-size:10.5px}.tx th{font-size:9.5px}.tx td,.tx th{padding-left:3px}}
 .txn{margin:10px 0 0;font-size:14px;color:var(--ink)!important}
+.pksh{margin-top:14px}
 .tiny{font-size:12px;opacity:.65;margin-top:12px}
 </style>
 <header class="top breath" style="animation-delay:-3s">
@@ -167,8 +168,8 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 .more h3{font-size:18px;font-weight:600;margin:24px 0 6px}.more p,.more li{font-size:14px;color:var(--mute)}
 </style>
 <section class="sheet sheet2">
-<div class="pblock" id="pk1"><h2>En 1 any</h2><p class="ptot">21.092 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div></div>
-<div class="pblock" id="pk10"><h2>En 10 anys</h2><p class="ptot">210.920 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div></div>
+<div class="pblock" id="pk1"><h2>En 1 any</h2><p class="ptot">21.092 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div><button type="button" class="shlow pksh" data-pk="1">Comparteix</button></div>
+<div class="pblock" id="pk10"><h2>En 10 anys</h2><p class="ptot">210.920 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div><button type="button" class="shlow pksh" data-pk="10">Comparteix</button></div>
 <p class="close">I tot això no es fa perquè aquests diners se'n van a Espanya i no tornen.</p>
 </section>
 <section class="hero breath endc" aria-live="off" style="animation-duration:19s;animation-delay:-8s">
@@ -223,7 +224,7 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
 <div class="mbox">
 <div class="mhead"><b id="mt">Comparteix</b><button type="button" class="mx" id="mclose" aria-label="Tanca">×</button></div>
-<label class="tog"><input type="checkbox" id="incl"><span>Inclou el meu resultat</span></label>
+<label class="tog"><input type="checkbox" id="incl" checked><span>Inclou el meu resultat</span></label>
 <button type="button" class="mopt" id="shr"><span class="mi" style="background:#25d366">W</span><span><b>WhatsApp i altres apps</b><small>Imatge amb el missatge</small></span></button>
 <button type="button" class="mopt" id="shs"><span class="mi" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)">IG</span><span><b>Story d'Instagram</b><small>Imatge vertical</small></span></button>
 <button type="button" class="mopt" id="shc"><span class="mi" style="background:#00807d">↗</span><span><b id="shcl">Copia l'enllaç</b><small>Per enganxar on vulguis</small></span></button>
@@ -364,40 +365,63 @@ function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=
   $('strip').classList.toggle('on',shown&&$('res').getBoundingClientRect().bottom<0);}
 addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
 const URL_='https://onvanelsmeusimpostos.github.io/',URLT='onvanelsmeusimpostos.github.io';
-const msg=()=>$('incl').checked&&window._lost?`Cada any, ${eur(window._lost)} dels meus impostos marxen de Catalunya i no tornen. I tu?`:'He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
+const msg=()=>window._pk?`Amb ${window._pk===1?'1 any':'10 anys'} de dèficit fiscal, a Catalunya podríem fer ${PK[window._pk].slice(0,3).map(([,n,,t,u])=>n.toLocaleString('ca-ES')+(u?' km':'')+' '+t).join(', ')} i molt més. ${CLAIM}`:$('incl').checked&&window._lost?`Cada any, ${eur(window._lost)} dels meus impostos marxen de Catalunya i no tornen. I tu?`:'He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
 function links(){const m=msg();$('shw').href='https://wa.me/?text='+encodeURIComponent(m+' '+URL_)}
-const openM=()=>{$('modal').hidden=false;$('shmsg').hidden=true},closeM=()=>{$('modal').hidden=true};
-document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',openM));$('mclose').addEventListener('click',closeM);$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+const openM=(pk=null)=>{window._pk=pk;$('incl').closest('label').hidden=!!pk;links();$('modal').hidden=false;$('shmsg').hidden=true},closeM=()=>{$('modal').hidden=true};
+document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',()=>openM()));document.querySelectorAll('[data-pk]').forEach(b=>b.addEventListener('click',()=>openM(+b.dataset.pk)));$('mclose').addEventListener('click',closeM);$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 $('incl').addEventListener('change',links);
+function bg(x,W,H){
+  const g=x.createLinearGradient(0,0,W*.35,H);[[0,'#062f2d'],[.4,'#006e6b'],[.78,'#00908d'],[1,'#00a3a1']].forEach(([o,k])=>g.addColorStop(o,k));
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rg=x.createRadialGradient(W*.95,H*.08,0,W*.95,H*.08,W*.9);rg.addColorStop(0,'rgba(69,221,211,.42)');rg.addColorStop(1,'rgba(69,221,211,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+  const rg2=x.createRadialGradient(0,H,0,0,H,W*.8);rg2.addColorStop(0,'rgba(127,230,222,.28)');rg2.addColorStop(1,'rgba(127,230,222,0)');x.fillStyle=rg2;x.fillRect(0,0,W,H);
+}
+const CLAIM='Calcula quants dels teus impostos no tornen a Catalunya.';
+function pkCard(x,c,W,H,y){
+  bg(x,W,H);const tall=H>W,P=tall?90:70,FF='"Instrument Sans",system-ui,sans-serif',font=(w,sz)=>x.font=`${w} ${sz}px ${FF}`;x.textBaseline='alphabetic';
+  const wrapW=(t,w,sz,X,Y,MW,col,lh)=>{font(w,sz);x.fillStyle=col;let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(x.measureText(tt).width>MW&&line){x.fillText(line,X,Y);Y+=lh;line=word}else line=tt}x.fillText(line,X,Y);return Y+lh};
+  const MW=W-2*P,it=PK[y],rows=Math.ceil(it.length/2),k=tall?1:.72,big=it.length>8;
+  let Y=tall?200:100;
+  Y=wrapW(`Amb ${y===1?'1 any':'10 anys'} de dèficit fiscal,`,600,Math.round(58*k),P,Y,MW,'#e3f7f5',Math.round(70*k));
+  Y=wrapW('a Catalunya podríem fer:',700,Math.round((tall?68:76)*k),P,Y+Math.round(10*k),MW,'#fff',Math.round(96*k));
+  const top=Y+Math.round((tall?50:18)*k),bot=H-(tall?520:260),rh=(bot-top)/rows,cw=(MW-(tall?50:40))/2;
+  it.forEach(([,n,,t,u],j)=>{const X=P+(j%2)*(cw+(tall?50:40)),yy=top+Math.floor(j/2)*rh;
+    const ns=n.toLocaleString('ca-ES')+(u?' km':'');let sz=Math.round((big?(tall?80:70):(tall?100:84))*k);font(700,sz);while(x.measureText(ns).width>cw&&sz>30){sz-=4;font(700,sz)}
+    x.fillStyle='#fff';x.fillText(ns,X,yy+sz*.82);
+    wrapW(u?t.replace(/^km /,''):t,500,Math.round((big?34:38)*k),X,yy+sz*.82+Math.round(46*k),cw,'#e3f7f5',Math.round((big?40:46)*k));});
+  let Y2=H-(tall?390:205);
+  Y2=wrapW(CLAIM,700,Math.round((tall?60:56)*k),P,Y2,MW,'#fff',Math.round((tall?72:68)*k));
+  let us=tall?56:36;font(700,us);while(x.measureText(URLT).width>MW&&us>18){us-=2;font(700,us)}x.fillStyle='#fff';x.fillText(URLT,P,H-(tall?150:60));
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
 async function card(W,H,inc){
   try{await document.fonts.load('700 80px "Instrument Sans"');await document.fonts.load('600 40px "Instrument Sans"')}catch(_){}
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,H);[[0,'#083b39'],[.5,'#006e6b'],[(H-(H>W?110:40))/H,'#00807d'],[(H-(H>W?60:18))/H,'#00bdb6'],[1,'#45ddd3']].forEach(([o,k])=>g.addColorStop(o,k));
-  x.fillStyle=g;x.fillRect(0,0,W,H);
-  const P=90,MW=W-2*P,FF='"Instrument Sans",system-ui,sans-serif';
+  if(window._pk)return pkCard(x,c,W,H,window._pk);
+  bg(x,W,H);
+  const tall=H>W,P=tall?90:80,MW=W-2*P,FF='"Instrument Sans",system-ui,sans-serif';
   const font=(w,sz)=>x.font=`${w} ${sz}px ${FF}`;
   const wrap=(t,w,sz,y,col,lh)=>{font(w,sz);x.fillStyle=col;let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(x.measureText(tt).width>MW&&line){x.fillText(line,P,y);y+=lh;line=word}else line=tt}x.fillText(line,P,y);return y+lh};
-  const tall=H>W,k=tall?1:.82;let y=tall?420:170;x.textBaseline='alphabetic';
+  const k=tall?1.12:.8;let y=tall?400:140;x.textBaseline='alphabetic';
   if(inc&&window._lost){
-    y=wrap('Cada any,',600,Math.round(56*k),y,'#e3f7f5',Math.round(70*k));
-    font(700,Math.round(200*k));x.fillStyle='#fff';let n=eur(window._lost);let sz=Math.round(200*k);while(x.measureText(n).width>MW&&sz>60){sz-=6;font(700,sz)}y+=sz*.85;x.fillText(n,P-6,y);y+=Math.round(40*k);
-    y=wrap('dels meus impostos marxen de Catalunya i no tornen.',700,Math.round(72*k),y+Math.round(40*k),'#fff',Math.round(86*k));
+    y=wrap('Cada any,',600,Math.round(60*k),y,'#e3f7f5',Math.round(74*k));
+    font(700,Math.round(230*k));x.fillStyle='#fff';let n=eur(window._lost);let sz=Math.round(230*k);while(x.measureText(n).width>MW&&sz>60){sz-=6;font(700,sz)}y+=sz*.85;x.fillText(n,P-6,y);y+=Math.round(62*k);
+    y=wrap('dels meus impostos marxen de Catalunya i no tornen.',700,Math.round(76*k),y+Math.round(40*k),'#fff',Math.round(90*k));
   }else{
-    y=wrap('Ja he calculat quants dels meus impostos no tornen a Catalunya.',700,Math.round(96*k),y,'#fff',Math.round(112*k));
-    y=wrap('Cada any en marxen 21.092 milions d’euros.',600,Math.round(50*k),y+Math.round(20*k),'#e3f7f5',Math.round(64*k));
+    y=wrap('Ja he calculat quants dels meus impostos no tornen a Catalunya.',700,Math.round(100*k),y,'#fff',Math.round(116*k));
+    y=wrap('Cada any en marxen 21.092 milions d’euros.',600,Math.round(54*k),y+Math.round(20*k),'#e3f7f5',Math.round(68*k));
   }
-  y+=Math.round((tall?90:40)*k);font(700,Math.round(96*k));x.fillStyle='#fff';x.fillText('I tu?',P,y+Math.round(70*k));y+=Math.round(110*k);
-  font(700,Math.round(52*k));const t='Calcula els teus',tw=x.measureText(t).width,h=Math.round(108*k),bw=tw+Math.round(180*k);
-  x.fillStyle='#fff';x.beginPath();x.roundRect(P,y,bw,h,h/2);x.fill();x.fillStyle='#083b39';x.fillText(t,P+Math.round(54*k),y+h/2+Math.round(18*k));
-  const ax=P+Math.round(54*k)+tw+Math.round(22*k),ay=y+h/2;x.strokeStyle='#083b39';x.lineWidth=Math.round(7*k);x.lineCap='round';x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+38*k,ay);x.moveTo(ax+22*k,ay-15*k);x.lineTo(ax+39*k,ay);x.lineTo(ax+22*k,ay+15*k);x.stroke();
-  let us=80;font(700,us);while(x.measureText(URLT).width>MW&&us>20){us-=2;font(700,us)}x.fillStyle='#fff';x.fillText(URLT,P,H-(tall?150:70));
+  y+=Math.round((tall?150:30)*k);font(700,Math.round(110*k));x.fillStyle='#fff';x.fillText('I tu?',P,y+Math.round(80*k));y+=Math.round(130*k);
+  font(700,Math.round(58*k));const t='Calcula els teus',tw=x.measureText(t).width,h=Math.round(120*k),bw=tw+Math.round(120*k);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(P,y,bw,h,h/2);x.fill();x.fillStyle='#083b39';x.fillText(t,P+Math.round(60*k),y+h/2+Math.round(20*k));
+  let us=tall?64:54;font(700,us);while(x.measureText(URLT).width>MW&&us>20){us-=2;font(700,us)}x.fillStyle='#fff';x.fillText(URLT,P,H-(tall?150:70));
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 let CACHE={};
 async function prep(){CACHE={};for(const [W,H] of [[1080,1080],[1080,1920]])for(const inc of [false,true]){try{CACHE[W+'x'+H+(inc?'r':'')]=await card(W,H,inc)}catch(_){}await new Promise(r=>setTimeout(r,30))}}
 async function shareImg(W,H,name){
   const say=t=>{$('shmsg').hidden=!t;$('shmsg').textContent=t||''};say('');
-  const inc=$('incl').checked&&!!window._lost,key=W+'x'+H+(inc?'r':'');
+  const inc=$('incl').checked&&!!window._lost,key=W+'x'+H+(window._pk?'p'+window._pk:(inc?'r':''));
   let blob=CACHE[key];if(!blob){try{blob=await card(W,H,inc);CACHE[key]=blob}catch(_){}}
   const m=msg();
   if(blob){const f=new File([blob],name,{type:'image/png'});
