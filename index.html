@@ -100,7 +100,18 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .sheet2{margin-top:-36px;position:relative}
 .endc{margin-top:16px;padding-bottom:clamp(24px,5vw,40px);background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#13704a 65%,#3aac68 85%,#9ad66f 100%)}
 .share{text-align:center;margin-top:22px;padding:0 4px}.share-t{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
-.tog{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;cursor:pointer;margin-bottom:14px}.tog input{width:22px;height:22px;accent-color:#0f6a47}
+.shmini{margin-top:16px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;font:600 14px "Instrument Sans",sans-serif;padding:8px 16px;min-height:40px;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,20,15,.55);display:flex;align-items:flex-end;justify-content:center}
+.mbox{background:var(--sheet);color:var(--ink);width:min(520px,100%);border-radius:28px 28px 0 0;padding:20px 20px 28px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){.modal{align-items:center}.mbox{border-radius:28px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.mhead b{font-size:22px;letter-spacing:-.02em}
+.mx{background:var(--tile);border:0;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer;color:var(--ink)}
+.mopt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--tile);border:0;border-radius:18px;padding:14px;margin-top:10px;cursor:pointer;color:var(--ink);font:inherit;min-height:64px}
+.mopt b{display:block;font-size:16px}.mopt small{color:var(--mute);font-size:13px}
+.mi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;cursor:pointer;margin:4px 0 6px}
+.tog input{width:22px;height:22px;accent-color:#0f6a47}
 .share-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto}.share-b .go{margin:0;font-size:16px;padding:14px 10px}.go.alt{background:var(--sheet);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
 @media(max-width:420px){.share-b{grid-template-columns:minmax(0,1fr)}}
 .share-l{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:12px}.share-l a,.share-l button{color:var(--green);font:500 15px "Instrument Sans",sans-serif;text-decoration:underline;background:none;border:0;padding:8px 2px;cursor:pointer;min-height:44px}
@@ -112,6 +123,7 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 <div class="big num" id="lost">0 €</div>
 <div class="life" id="life"></div>
 <div class="peq" id="peq"></div>
+<button type="button" class="shmini" data-share>Comparteix</button>
 <div class="of">De tot el que pagues, <b class="num" data-c="eur" id="tot">0 €</b>, això és on va:</div>
 <div class="bar" id="bar1"></div>
 <div class="leg" id="leg1"></div>
@@ -158,10 +170,7 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 </section>
 <section class="share">
 <p class="share-t">Que ho sàpiga tothom</p>
-<label class="tog"><input type="checkbox" id="incl"><span>Inclou el meu resultat</span></label>
-<div class="share-b"><button class="go" id="shr" type="button">Comparteix-ho</button><button class="go alt" id="shs" type="button">Story d'Instagram</button></div>
-<div class="share-l"><a id="shw" target="_blank" rel="noopener">WhatsApp</a><a id="sht" target="_blank" rel="noopener">Telegram</a><button type="button" id="shc">Copia l'enllaç</button></div>
-<p class="hint" id="shmsg" hidden></p>
+<button class="go" type="button" data-share style="max-width:360px">Comparteix-ho</button>
 </section>
 <section class="sheet sheet3">
 
@@ -196,6 +205,16 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 .strip{position:fixed;top:0;left:0;right:0;z-index:30;transform:translateY(-110%);transition:transform .35s ease;background:linear-gradient(90deg,#0a3a2b,#0f6544);color:#fff;padding:10px 16px;display:flex;justify-content:center;flex-wrap:wrap;gap:2px 8px;font-size:14px;font-variant-numeric:tabular-nums}
 .strip.on{transform:none}.strip b{font-weight:700}
 </style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+<div class="mbox">
+<div class="mhead"><b id="mt">Comparteix</b><button type="button" class="mx" id="mclose" aria-label="Tanca">×</button></div>
+<label class="tog"><input type="checkbox" id="incl"><span>Inclou el meu resultat</span></label>
+<button type="button" class="mopt" id="shr"><span class="mi" style="background:#25d366">W</span><span><b>WhatsApp i altres apps</b><small>Imatge amb el missatge</small></span></button>
+<button type="button" class="mopt" id="shs"><span class="mi" style="background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)">IG</span><span><b>Story d'Instagram</b><small>Imatge vertical</small></span></button>
+<button type="button" class="mopt" id="shc"><span class="mi" style="background:#0f6a47">↗</span><span><b id="shcl">Copia l'enllaç</b><small>Per enganxar on vulguis</small></span></button>
+<p class="hint" id="shmsg" hidden style="text-align:center"></p>
+<a id="shw" hidden></a>
+</div></div>
 <div class="strip" id="strip" aria-hidden="true"><span>Des que has entrat (<span id="el2">0 s</span>) han marxat</span><b id="sess2">0 €</b></div>
 <script>
 {
@@ -321,7 +340,9 @@ function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=
 addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
 const URL_='https://onvanelsmeusimpostos.github.io/',URLT='onvanelsmeusimpostos.github.io';
 const msg=()=>$('incl').checked&&window._lost?`Cada any, ${eur(window._lost)} dels meus impostos marxen de Catalunya i no tornen. I tu?`:'He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
-function links(){const m=msg();$('shw').href='https://wa.me/?text='+encodeURIComponent(m+' '+URL_);$('sht').href='https://t.me/share/url?url='+encodeURIComponent(URL_)+'&text='+encodeURIComponent(m)}
+function links(){const m=msg();$('shw').href='https://wa.me/?text='+encodeURIComponent(m+' '+URL_)}
+const openM=()=>{$('modal').hidden=false;$('shmsg').hidden=true},closeM=()=>{$('modal').hidden=true};
+document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',openM));$('mclose').addEventListener('click',closeM);$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 $('incl').addEventListener('change',links);
 async function card(W,H,inc){
   try{await document.fonts.load('700 80px "Instrument Sans"');await document.fonts.load('600 40px "Instrument Sans"')}catch(_){}
@@ -362,7 +383,7 @@ async function shareImg(W,H,name){
 }
 $('shr').addEventListener('click',()=>shareImg(1080,1080,'on-van-els-meus-impostos.png'));
 $('shs').addEventListener('click',()=>shareImg(1080,1920,'on-van-els-meus-impostos-story.png'));
-$('shc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg()+' '+URL_);$('shc').textContent='Copiat'}catch(_){$('shc').textContent='No s’ha pogut copiar'}setTimeout(()=>$('shc').textContent='Copia l’enllaç',2000)});
+$('shc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg()+' '+URL_);$('shcl').textContent='Copiat'}catch(_){$('shcl').textContent='No s’ha pogut copiar'}setTimeout(()=>$('shcl').textContent='Copia l’enllaç',2000)});
 links();
 const KEY='onvanelsmeusimpostos-v1',IDS=['sou','quota','pers','fills','llog','ibi','llum','ass','benz','gast'];
 function save(){try{const d={S};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}}
