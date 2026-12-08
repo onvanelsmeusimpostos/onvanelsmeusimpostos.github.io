@@ -81,7 +81,7 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 <div class="row2 grp"><div><label class="lab" for="llum">Llum i gas, al mes</label><div class="inp" data-u="€/mes"><input id="llum" type="number" inputmode="decimal" min="0" placeholder="90"></div></div><div><label class="lab" for="ass">Assegurances, a l'any</label><div class="inp" data-u="€/any"><input id="ass" type="number" inputmode="decimal" min="0" placeholder="400"></div></div></div>
 <div class="grp"><span class="lab">Tens cotxe o moto?</span><div class="seg" data-k="cot"><button type="button" data-v="1" aria-pressed="false">Sí</button><button type="button" data-v="0" aria-pressed="true">No</button></div>
 <div id="gb" style="margin-top:10px" hidden><label class="lab" for="benz">Combustible (benzina o gasoil), al mes</label><div class="inp" data-u="€/mes"><input id="benz" type="number" inputmode="decimal" min="0" aria-label="Combustible al mes (benzina o gasoil)" placeholder="80"></div></div></div>
-<div class="grp"><label class="lab" for="gast">Altres despeses al mes (súper, roba, oci…)</label><div class="inp" data-u="€/mes"><input id="gast" type="number" inputmode="decimal" min="0"></div><div class="hint">L'estimem a partir del teu sou. Canvia-la si saps la teva.</div></div>
+<div class="grp"><label class="lab" for="gast">Altres despeses al mes (súper, roba, oci…)</label><div class="inp" data-u="€/mes"><input id="gast" type="number" inputmode="decimal" min="0" placeholder="500"></div><div class="hint">Sense lloguer, IBI ni assegurances. Si no ho saps, comptem 500 € al mes.</div></div>
 <button class="go" type="submit">Calcula</button>
 <p class="hint" style="text-align:center;margin-top:12px">Les dades només es desen en aquest dispositiu. <button type="button" id="clr" style="background:none;border:0;padding:0;font:inherit;color:var(--green);text-decoration:underline;cursor:pointer">Esborra les meves dades</button></p>
 </form>
@@ -238,7 +238,7 @@ function sync(){
 }
 $('sou').addEventListener('input',()=>$('esou').hidden=true);
 let gastAuto=true;
-const upd=()=>{gastAuto=$('gast').value.trim()==='';const g=gastAuto;gastAuto=true;$('gast').placeholder=String(Math.round(calc(false)/12));gastAuto=g};
+const upd=()=>{};
 $('frm').addEventListener('input',()=>{upd();save()});
 
 function count(el,to,fmt,dur=1400,cb){
@@ -274,8 +274,7 @@ function calc(render=true){
   const own=S.hab==='p',rent=S.hab==='l'?val('llog')*12:0;
   const E=val('llum',90)*12,car=S.cot==='1',F=car?val('benz',80)*12:0,I=val('ass');
   let G;
-  if(gastAuto){const sh=Math.min(.9,Math.max(.5,.95-net/150000));G=Math.max(0,net*sh-rent-E-F-I)}
-  else G=val('gast')*12;
+  G=val('gast',500)*12;
   if(!render)return G;
   const ivaG=G*(.25*.07/1.07+.15*.1/1.1+.4*.21/1.21);
   const ivaE=E*21/121,P=E/1.21,iee=P*.0486,ivpee=P*.025;
