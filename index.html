@@ -101,6 +101,11 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .endc{margin-top:16px;padding-bottom:clamp(24px,5vw,40px);background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#13704a 65%,#3aac68 85%,#9ad66f 100%)}
 .share{text-align:center;margin-top:22px;padding:0 4px}.share-t{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
 .hero .shmini{position:absolute;right:clamp(16px,4vw,28px);bottom:50px;margin:0;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;font:500 12px "Instrument Sans",sans-serif;letter-spacing:.01em;padding:4px 11px;min-height:28px;cursor:pointer}
+.dt{margin-top:14px}.dt summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1px solid rgba(255,255,255,.6);border-radius:999px;font:500 12px "Instrument Sans",sans-serif;padding:4px 11px;min-height:28px;box-sizing:border-box}
+.dt summary::-webkit-details-marker{display:none}.dt summary:after{content:"";width:6px;height:6px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.dt[open] summary:after{transform:translateY(1px) rotate(-135deg)}
+.dtl{margin-top:12px;max-width:420px;font-size:13px;font-variant-numeric:tabular-nums}
+.dtl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.dtl small{display:block;opacity:.65;font-size:11px}.dtl .t{border-bottom:0;font-weight:600;padding-top:9px}.dtl .r{border:0;padding-top:2px;opacity:.85}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(8,20,15,.55);display:flex;align-items:flex-end;justify-content:center}
 .mbox{background:var(--sheet);color:var(--ink);width:min(520px,100%);border-radius:28px 28px 0 0;padding:20px 20px 28px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:640px){.modal{align-items:center}.mbox{border-radius:28px}}
@@ -123,6 +128,7 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 <div class="big num" id="lost">0 €</div>
 <div class="life" id="life"></div>
 <div class="peq" id="peq"></div>
+<details class="dt"><summary>Detall del càlcul</summary><div class="dtl" id="dtl"></div></details>
 <button type="button" class="shmini" data-share>Comparteix</button>
 <div class="of">De tot el que pagues, <b class="num" data-c="eur" id="tot">0 €</b>, això és on va:</div>
 <div class="bar" id="bar1"></div>
@@ -290,6 +296,14 @@ function calc(render=true){
   $('tb').innerHTML=rows.map(([k,e,c,a])=>{sE+=e;sC+=c;sA+=a;return `<tr><td>${k}</td><td data-l="Total">${eur(e+c+a)}</td><td data-l="Estat">${e?eur(e):''}</td><td data-l="Generalitat">${c?eur(c):''}</td><td data-l="Ajuntament">${a?eur(a):''}</td></tr>`}).join('');
   const tot=sE+sC+sA,lost=sE*RATIO,pc=v=>tot?v/tot*100:0;
   $('tf').innerHTML=`<tr><td>Total</td><td data-l="Total">${eur(tot)}</td><td data-l="Estat">${eur(sE)}</td><td data-l="Generalitat">${eur(sC)}</td><td data-l="Ajuntament">${eur(sA)}</td></tr>`;
+  const ivaR=rows.filter(r=>!/IRPF|Seguretat|autònom/.test(r[0])).reduce((a,r)=>a+r[1],0);
+  const pct=(RATIO*100).toFixed(1).replace('.',',');
+  const L=(k,v,n='',c='')=>`<div${c?` class="${c}"`:''}><span>${k}${n?`<small>${n}</small>`:''}</span><span>${v}</span></div>`;
+  $('dtl').innerHTML=(ssE?L('Seguretat Social que paga l’empresa',eur(ssE),'No surt a la nòmina. Ho paga la teva empresa a nom teu.'):'')+
+    (ssW?L(sit==='t'?'Quota d’autònom':'Seguretat Social que pagues tu',eur(ssW)):'')+
+    L('IRPF, la meitat que va a l’Estat',eur(irE))+L('IVA i altres impostos, part de l’Estat',eur(ivaR))+
+    L('Total que va a l’Estat',eur(sE),'','t')+L(`Part que no torna (${pct}%)`,eur(lost),'','r');
+  $('dtl').parentNode.open=false;
   const it=[['Estat',sE,'#ffffff'],['Generalitat',sC,'rgba(255,255,255,.6)'],['Ajuntament',sA,'rgba(255,255,255,.35)']];
   $('bar1').innerHTML=it.map(([,v,c])=>`<div data-w="${pc(v)}" style="background:${c}"></div>`).join('');
   $('leg1').innerHTML=it.map(([k,v,c])=>`<span><i style="background:${c}"></i><b class="num" data-c="eur" data-v="${v}">0 €</b> ${k}</span>`).join('');
