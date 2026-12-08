@@ -100,6 +100,9 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .sheet2{margin-top:-36px;position:relative}
 .endc{margin-top:16px;padding-bottom:clamp(24px,5vw,40px);background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#13704a 65%,#3aac68 85%,#9ad66f 100%)}
 .share{text-align:center;margin-top:22px;padding:0 4px}.share-t{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.tog{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500;cursor:pointer;margin-bottom:14px}.tog input{width:22px;height:22px;accent-color:#0f6a47}
+.share-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:0 auto}.share-b .go{margin:0;font-size:16px;padding:14px 10px}.go.alt{background:var(--sheet);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+@media(max-width:420px){.share-b{grid-template-columns:minmax(0,1fr)}}
 .share-l{display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:12px}.share-l a,.share-l button{color:var(--green);font:500 15px "Instrument Sans",sans-serif;text-decoration:underline;background:none;border:0;padding:8px 2px;cursor:pointer;min-height:44px}
 .sheet3{margin-top:14px;padding:0 4px;background:none;border-radius:0}
 </style>
@@ -155,8 +158,10 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 </section>
 <section class="share">
 <p class="share-t">Que ho sàpiga tothom</p>
-<button class="go" id="shr" type="button" style="max-width:420px">Comparteix-ho</button>
+<label class="tog"><input type="checkbox" id="incl"><span>Inclou el meu resultat</span></label>
+<div class="share-b"><button class="go" id="shr" type="button">Comparteix-ho</button><button class="go alt" id="shs" type="button">Story d'Instagram</button></div>
 <div class="share-l"><a id="shw" target="_blank" rel="noopener">WhatsApp</a><a id="sht" target="_blank" rel="noopener">Telegram</a><button type="button" id="shc">Copia l'enllaç</button></div>
+<p class="hint" id="shmsg" hidden></p>
 </section>
 <section class="sheet sheet3">
 
@@ -278,6 +283,7 @@ function calc(render=true){
   $('life').classList.remove('on');$('life').textContent=`En 10 anys de feina: ${eur(lost*10)}`;
   count($('lost'),lost,'eur',1800);setTimeout(()=>$('life').classList.add('on'),reduce?0:1850);
   io.observe($('tot'));io.observe($('bar1'));
+  window._lost=lost;links();
 }
 
 const ICO={h:'<path d="M4 21V7l8-4 8 4v14"/><path d="M12 8v6M9 11h6"/><path d="M9 21v-4h6v4"/>',c:'<path d="M3 21V10l9-6 9 6v11"/><path d="M12 12v5M9.5 14.5h5"/>',b:'<circle cx="12" cy="8" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',e:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c0 1 2.5 3 5 3s5-2 5-3v-5"/>',t:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>',a:'<path d="M2 16l20-6-2-2-7 2-6-6H5l3 7-4 1-2-2H1l1 6z"/>',m:'<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 10h12M9 21l1-3M15 21l-1-3"/>',k:'<path d="M7 21L10 3M17 21L14 3M8.5 15h7M9.2 10h5.6M9.8 6h4.4"/>',v:'<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6M8 11h2M14 11h2"/>',d:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>'};
@@ -313,12 +319,48 @@ function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=
   const formIn=f.top<vh-80&&f.bottom>120;const resIn=shown&&$('res').getBoundingClientRect().top<vh-60;
   $('strip').classList.toggle('on',shown&&$('res').getBoundingClientRect().bottom<0);}
 addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
-const URL_='https://onvanelsmeusimpostos.github.io/',MSG='He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
-$('shw').href='https://wa.me/?text='+encodeURIComponent(MSG+' '+URL_);
-$('sht').href='https://t.me/share/url?url='+encodeURIComponent(URL_)+'&text='+encodeURIComponent(MSG);
-$('shr').addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'On van els meus impostos?',text:MSG,url:URL_});return}}catch(e){if(e&&e.name==='AbortError')return}
-  window.open($('shw').href,'_blank')});
-$('shc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(MSG+' '+URL_);$('shc').textContent='Copiat'}catch(_){$('shc').textContent='No s\u2019ha pogut copiar'}setTimeout(()=>$('shc').textContent='Copia l\u2019enllaç',2000)});
+const URL_='https://onvanelsmeusimpostos.github.io/',URLT='onvanelsmeusimpostos.github.io';
+const msg=()=>$('incl').checked&&window._lost?`Cada any, ${eur(window._lost)} dels meus impostos marxen de Catalunya i no tornen. I tu?`:'He calculat quants dels meus impostos no tornen a Catalunya. Cada any en marxen 21.092 milions. I tu?';
+function links(){const m=msg();$('shw').href='https://wa.me/?text='+encodeURIComponent(m+' '+URL_);$('sht').href='https://t.me/share/url?url='+encodeURIComponent(URL_)+'&text='+encodeURIComponent(m)}
+$('incl').addEventListener('change',links);
+async function card(W,H){
+  try{await document.fonts.load('700 80px "Instrument Sans"');await document.fonts.load('600 40px "Instrument Sans"')}catch(_){}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);[[0,'#0a3a2b'],[.45,'#0c4b36'],[.7,'#0f6544'],[.86,'#2f9a5c'],[1,'#c9ea6b']].forEach(([o,k])=>g.addColorStop(o,k));
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const P=90,MW=W-2*P,FF='"Instrument Sans",system-ui,sans-serif';
+  const font=(w,sz)=>x.font=`${w} ${sz}px ${FF}`;
+  const wrap=(t,w,sz,y,col,lh)=>{font(w,sz);x.fillStyle=col;let line='';for(const word of t.split(' ')){const tt=line?line+' '+word:word;if(x.measureText(tt).width>MW&&line){x.fillText(line,P,y);y+=lh;line=word}else line=tt}x.fillText(line,P,y);return y+lh};
+  const tall=H>W,k=tall?1:.82;let y=tall?420:170;x.textBaseline='alphabetic';
+  if($('incl').checked&&window._lost){
+    y=wrap('Cada any,',600,Math.round(56*k),y,'#cde8d7',Math.round(70*k));
+    font(700,Math.round(200*k));x.fillStyle='#fff';let n=eur(window._lost);let sz=Math.round(200*k);while(x.measureText(n).width>MW&&sz>60){sz-=6;font(700,sz)}y+=sz*.85;x.fillText(n,P-6,y);y+=Math.round(40*k);
+    y=wrap('dels meus impostos marxen de Catalunya i no tornen.',700,Math.round(72*k),y+Math.round(40*k),'#fff',Math.round(86*k));
+  }else{
+    y=wrap('Ja he calculat quants dels meus impostos no tornen a Catalunya.',700,Math.round(96*k),y,'#fff',Math.round(112*k));
+    y=wrap('Cada any en marxen 21.092 milions d’euros.',600,Math.round(50*k),y+Math.round(20*k),'#cde8d7',Math.round(64*k));
+  }
+  y+=Math.round((tall?90:40)*k);font(700,Math.round(96*k));x.fillStyle='#fff';x.fillText('I tu?',P,y+Math.round(70*k));y+=Math.round(110*k);
+  font(700,Math.round(52*k));const t='Calcula els teus',tw=x.measureText(t).width,h=Math.round(108*k),bw=tw+Math.round(180*k);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(P,y,bw,h,h/2);x.fill();x.fillStyle='#0a3a2b';x.fillText(t,P+Math.round(54*k),y+h/2+Math.round(18*k));
+  const ax=P+Math.round(54*k)+tw+Math.round(22*k),ay=y+h/2;x.strokeStyle='#0a3a2b';x.lineWidth=Math.round(7*k);x.lineCap='round';x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+38*k,ay);x.moveTo(ax+22*k,ay-15*k);x.lineTo(ax+39*k,ay);x.lineTo(ax+22*k,ay+15*k);x.stroke();
+  let us=80;font(700,us);while(x.measureText(URLT).width>MW&&us>20){us-=2;font(700,us)}x.fillStyle='#0a3a2b';x.fillText(URLT,P,H-(tall?150:70));
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function shareImg(W,H,name){
+  const say=t=>{$('shmsg').hidden=!t;$('shmsg').textContent=t||''};say('');
+  let blob;try{blob=await card(W,H)}catch(_){}
+  const m=msg();
+  if(blob){const f=new File([blob],name,{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:m+' '+URL_});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+      say(H>W?'Imatge descarregada. Obre Instagram i puja-la com a història.':'Imatge descarregada. Ara la pots enviar per WhatsApp.');return}catch(_){}}
+  window.open($('shw').href,'_blank');
+}
+$('shr').addEventListener('click',()=>shareImg(1080,1080,'on-van-els-meus-impostos.png'));
+$('shs').addEventListener('click',()=>shareImg(1080,1920,'on-van-els-meus-impostos-story.png'));
+$('shc').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg()+' '+URL_);$('shc').textContent='Copiat'}catch(_){$('shc').textContent='No s’ha pogut copiar'}setTimeout(()=>$('shc').textContent='Copia l’enllaç',2000)});
+links();
 const KEY='onvanelsmeusimpostos-v1',IDS=['sou','quota','pers','fills','llog','ibi','llum','ass','benz','gast'];
 function save(){try{const d={S};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
