@@ -297,8 +297,8 @@ function calc(render=true){
   $('tot').dataset.v=tot;$('tot').textContent='0 €';
   const dec=v=>v.toFixed(1).replace('.',',').replace(',0','');
   const per=m=>m<12?`${dec(m)} ${m>=0.95&&m<1.05?'mes':'mesos'}`:`${dec(m/12)} ${m/12>=0.95&&m/12<1.05?'any':'anys'}`;
-  const sup=G*.5/12;
-  $('peq').textContent=rent?`Equival a ${per(lost/(rent/12))} del teu lloguer.`:(sup>0?`Equival a ${per(lost/sup)} de compra al súper.`:'');
+  const sup=G/12;
+  $('peq').textContent=rent?`Equival a ${per(lost/(rent/12))} del teu lloguer.`:(sup>0?`Equival a ${per(lost/sup)} de súper, roba i oci.`:'');
   $('life').classList.remove('on');$('life').textContent=`En 10 anys de feina: ${eur(lost*10)}`;
   count($('lost'),lost,'eur',1800);setTimeout(()=>$('life').classList.add('on'),reduce?0:1850);
   io.observe($('tot'));io.observe($('bar1'));
