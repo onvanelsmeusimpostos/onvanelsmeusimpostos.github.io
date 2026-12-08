@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On van els meus impostos</title>
+<meta name="claude:search" content="Calculadora d'una sola pàgina amb estil d'app financera verda: la persona escriu el sou brut, on viu i què gasta, prem Calcula i veu en un bloc amb degradat verd quants euros dels seus impostos no tornen a Catalunya cada any, com es reparteixen entre Estat, Generalitat i ajuntament, i una quadrícula animada del que es podria construir a Catalunya en 1 i en 10 anys.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm fintech app, confident numbers, few words
+   IDEA: a personal spending app turned round: a budget statement of what leaves and never comes back
+   PICTURE: deep-green gradient card with one huge white figure, thin segmented bar, white sheet with a grid of what Catalonia could build
+   COLOUR and TYPE: warm grey page, forest green to lime gradient, white sheets; Instrument Sans throughout
+   LAYOUT: one centred column like a phone app, up to 760px; grid 2 columns on phone, 3 on wide */
+:root{color-scheme:light dark;--page:light-dark(#ecebe8,#0d1210);--sheet:light-dark(#ffffff,#161b19);--tile:light-dark(#f1f3ef,#1e2522);--ink:light-dark(#12201a,#e9efec);--mute:light-dark(#5d6460,#a2aba6);--faint:light-dark(#8a908c,#7d8681);--green:light-dark(#0d5a3f,#3fbf86);--line:light-dark(#e2e5e0,#2a322e);--lime:#c9ea6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.app{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) clamp(12px,3vw,24px) 48px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.03em;font-weight:600;margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.sheet{background:var(--sheet);border-radius:28px;padding:clamp(20px,4vw,32px)}
+.grp{margin-bottom:16px}.lab{display:block;font-weight:500;font-size:15px;margin-bottom:6px}
+.seg{display:flex;background:var(--tile);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);font:500 15px "Instrument Sans",sans-serif;padding:8px 6px;border-radius:999px;min-height:44px;cursor:pointer;transition:background .2s}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,#0a3a2b,#0f6a47 60%,#2f9a5c);color:#fff}
+.inp{position:relative}.inp input{font:500 18px "Instrument Sans",sans-serif;padding:11px 70px 11px 16px;border:1px solid transparent;border-radius:16px;background:var(--tile);color:var(--ink);min-height:50px;width:100%}
+.inp::after{content:attr(data-u);position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:14px;pointer-events:none}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.hint{font-size:12px;color:var(--faint);margin-top:4px}
+.go{width:100%;border:0;background:linear-gradient(120deg,#0a3a2b 0%,#0f6a47 55%,#3aa564 100%);box-shadow:0 10px 26px -10px rgba(13,90,63,.6);transition:transform .15s,filter .2s;color:#fff;font:600 18px "Instrument Sans",sans-serif;padding:16px;border-radius:999px;min-height:58px;cursor:pointer;margin-top:8px}
+.err{color:#d9542b;font-size:14px;margin:4px 0 0}
+.go:active{transform:scale(.98)}.go:disabled{filter:saturate(.7);cursor:wait}
+input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+</style>
+<style>
+.top{position:relative;overflow:hidden;border-radius:28px;padding:clamp(24px,5vw,38px) clamp(20px,5vw,34px) 70px;color:#fff;background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 38%,#0f6544 60%,#3aac68 80%,#9ad66f 100%)}
+.top>*{position:relative}
+.breath{background-size:100% 150%!important;background-position:0 70%;animation:br 15s ease-in-out infinite alternate}
+@keyframes br{0%{background-position:0 70%}100%{background-position:0 100%}}.top h1{color:#fff}.top .sub{margin:0;max-width:52ch;font-size:17px;opacity:.9}
+.clock{margin-top:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.18)}
+.clk-l{font-size:14px;opacity:.88}.clk-l b{font-variant-numeric:tabular-nums}
+.clk-n{font-size:clamp(40px,10vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.clk-y{font-size:clamp(22px,5vw,30px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.tiny{font-size:12px;opacity:.65;margin-top:12px}
+</style>
+<header class="top breath" style="animation-delay:-3s">
+<h1>On van els meus impostos?</h1>
+<p class="sub">Calcula quina part dels impostos que pagues a Catalunya se'n va a Espanya i no torna mai.</p>
+</header>
+<form class="sheet" id="frm" novalidate style="margin-top:-46px;position:relative">
+<div class="grp"><span class="lab">Situació</span><div class="seg" data-k="sit"><button type="button" data-v="a" aria-pressed="true">Assalariat</button><button type="button" data-v="t" aria-pressed="false">Autònom</button><button type="button" data-v="p" aria-pressed="false">Pensionista</button></div></div>
+<div class="grp"><label class="lab" for="sou" id="lsou">Sou brut, a l'any</label><div class="inp" data-u="€/any"><input id="sou" type="number" inputmode="decimal" min="0" value="30000"></div><div class="hint" id="hsou">Abans d'impostos i de Seguretat Social.</div><p class="err" id="esou" hidden>Escriu els teus ingressos.</p></div>
+<div class="grp" id="gq" hidden><label class="lab" for="quota">Quota d'autònom, al mes</label><div class="inp" data-u="€/mes"><input id="quota" type="number" inputmode="decimal" min="0" value="350"></div></div>
+<div class="row2 grp"><div><label class="lab" for="pers">Persones a casa</label><div class="inp" data-u=""><input id="pers" type="number" inputmode="numeric" min="1" value="2"></div></div><div><label class="lab" for="fills">Fills a càrrec</label><div class="inp" data-u=""><input id="fills" type="number" inputmode="numeric" min="0" value="0"></div></div></div>
+<div class="grp"><span class="lab">Habitatge</span><div class="seg" data-k="hab"><button type="button" data-v="l" aria-pressed="true">Lloguer</button><button type="button" data-v="p" aria-pressed="false">Propietat</button><button type="button" data-v="c" aria-pressed="false">Família</button></div>
+<div id="gl" style="margin-top:10px"><label class="lab" for="llog">Lloguer, al mes</label><div class="inp" data-u="€/mes"><input id="llog" type="number" inputmode="decimal" min="0" value="900" aria-label="Lloguer mensual"></div></div>
+<div id="gi" style="margin-top:10px" hidden><label class="lab" for="ibi">IBI, a l'any</label><div class="inp" data-u="€/any"><input id="ibi" type="number" inputmode="decimal" min="0" value="500" aria-label="IBI anual"></div></div></div>
+<div class="row2 grp"><div><label class="lab" for="llum">Llum i gas, al mes</label><div class="inp" data-u="€/mes"><input id="llum" type="number" inputmode="decimal" min="0" value="90"></div></div><div><label class="lab" for="ass">Assegurances, a l'any</label><div class="inp" data-u="€/any"><input id="ass" type="number" inputmode="decimal" min="0" value="400"></div></div></div>
+<div class="grp"><span class="lab">Tens cotxe o moto?</span><div class="seg" data-k="cot"><button type="button" data-v="1" aria-pressed="false">Sí</button><button type="button" data-v="0" aria-pressed="true">No</button></div>
+<div id="gb" style="margin-top:10px" hidden><label class="lab" for="benz">Combustible (benzina o gasoil), al mes</label><div class="inp" data-u="€/mes"><input id="benz" type="number" inputmode="decimal" min="0" value="80" aria-label="Combustible al mes (benzina o gasoil)"></div></div></div>
+<div class="grp"><label class="lab" for="gast">Altres despeses al mes (súper, roba, oci…)</label><div class="inp" data-u="€/mes"><input id="gast" type="number" inputmode="decimal" min="0"></div><div class="hint">L'estimem a partir del teu sou. Canvia-la si saps la teva.</div></div>
+<button class="go" type="submit">Calcula</button>
+</form>
+
+<style>
+.hero{position:relative;overflow:hidden;margin-top:28px;border-radius:28px;padding:clamp(22px,5vw,36px) clamp(20px,5vw,34px) 72px;color:#fff;background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#0f6544 72%,#2f9a5c 88%,#c9ea6b 100%)}
+.hero>*{position:relative}
+.hk{font-size:15px;font-weight:500;opacity:.9;max-width:34ch}
+.big{font-size:clamp(64px,17vw,124px);font-weight:600;line-height:.95;letter-spacing:-.05em;margin:12px 0 10px}
+.life{font-size:17px;font-weight:500;opacity:0;transition:opacity .6s ease}.life.on{opacity:1}
+.peq{font-size:14px;opacity:.85;margin-top:4px}
+.of{font-size:14px;margin:26px 0 8px;opacity:.9}
+.bar{display:flex;gap:4px}.bar>div{height:6px;border-radius:3px;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1)}
+.leg{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:500}
+.leg span{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}.leg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.sheet2{margin-top:-36px;position:relative}
+.endc{margin-top:16px;padding-bottom:clamp(24px,5vw,40px);background:linear-gradient(180deg,#0a3a2b 0%,#0c4b36 40%,#13704a 65%,#3aac68 85%,#9ad66f 100%)}
+.sheet3{margin-top:14px;padding:0 4px;background:none;border-radius:0}
+</style>
+<div id="out" hidden>
+<section class="hero breath" id="res" aria-live="polite">
+<div class="hk">Cada any, dels teus impostos, no tornen mai a Catalunya</div>
+<div class="big num" id="lost">0 €</div>
+<div class="life" id="life"></div>
+<div class="peq" id="peq"></div>
+<div class="of">De tot el que pagues, <b class="num" data-c="eur" id="tot">0 €</b>, això és on va:</div>
+<div class="bar" id="bar1"></div>
+<div class="leg" id="leg1"></div>
+</section>
+
+<style>
+.pblock+.pblock{margin-top:34px;padding-top:28px;border-top:1px solid var(--line)}
+.ptot{color:var(--mute);font-size:15px;margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{border-radius:20px;padding:16px;background:var(--tile);display:flex;flex-direction:column;opacity:0;transform:translateY(16px) scale(.97);transition:opacity .5s ease,transform .5s ease}
+.tile.in{opacity:1;transform:none}
+.tt{display:flex;align-items:center;gap:8px}
+.ic{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0a3a2b,#0f6a47 55%,#3aa564)}
+.tile svg{width:22px;height:22px;flex:none;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile .num{font-weight:700;font-size:clamp(22px,5.4vw,32px);line-height:1;white-space:nowrap}
+.tile p{margin:10px 0 0;font-size:14px;line-height:1.3;color:var(--mute);flex:1}
+.cost{margin-top:10px;font-size:12px;color:var(--faint);line-height:1.35}
+.psum{margin-top:14px;font-size:15px;color:var(--mute)}.psum b{color:var(--ink);font-weight:600}
+.close{font-size:clamp(20px,3.4vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:30px 0 0;text-wrap:balance}
+.more{margin-top:0}
+.more summary{cursor:pointer;font-weight:400;font-size:13px;color:var(--mute);text-decoration:underline;min-height:44px;display:flex;align-items:center;list-style:none}.more summary::-webkit-details-marker{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;border-bottom:0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.stat{border-radius:18px;padding:16px;background:var(--tile)}.stat .num{font-size:32px;font-weight:600;line-height:1}
+.more h3{font-size:18px;font-weight:600;margin:24px 0 6px}.more p,.more li{font-size:14px;color:var(--mute)}
+</style>
+<section class="sheet sheet2">
+<div class="pblock" id="pk1"><h2>En 1 any</h2><p class="ptot">21.092 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div></div>
+<div class="pblock" id="pk10"><h2>En 10 anys</h2><p class="ptot">210.920 M€ que podríem invertir a Catalunya en:</p><div class="grid"></div><div class="psum"></div></div>
+<p class="close">I tot això no es fa perquè aquests diners se'n van a Espanya i no tornen.</p>
+</section>
+<section class="hero breath endc" aria-live="off" style="animation-duration:19s;animation-delay:-8s">
+<div class="hk">I mentrestant…</div>
+<div class="clock" style="margin-top:14px;padding-top:0;border-top:0">
+<div class="clk-l">Des que has entrat a la pàgina, fa <b id="el">0 s</b>, ja han marxat de Catalunya</div>
+<div class="clk-n" id="sess">0 €</div>
+<div class="clk-l" style="margin-top:14px">I aquest any, des de l'1 de gener</div>
+<div class="clk-y" id="year">0 €</div>
+<div class="tiny">A ritme mitjà de 669 € per segon. Dèficit fiscal del 2022, mètode del flux monetari.</div>
+</div>
+</section>
+<section class="sheet sheet3">
+
+<details class="more"><summary>Com ho calculem</summary>
+<h3>Impost per impost</h3>
+<table class="stack"><thead><tr><th>Impost</th><th>Total</th><th>Estat</th><th>Generalitat</th><th>Ajuntament</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+<h3>I el que es promet, no s'inverteix</h3>
+<p>La balança fiscal ja compta la despesa feta, no la promesa. Però la distància entre el que l'Estat pressuposta i el que executa explica part del problema.</p>
+<div class="cards">
+<div class="stat"><div class="small">Execució de la inversió prevista, 2023</div><div class="num">45%</div><div class="small">a Catalunya</div></div>
+<div class="stat"><div class="small">Execució de la inversió prevista, 2023</div><div class="num">165%</div><div class="small">a Madrid (sense radials)</div></div>
+<div class="stat"><div class="small">Inversió executada el 2025</div><div class="num">1.321 M€</div><div class="small">a Catalunya, menys de la meitat que a Madrid (3.218 M€)</div></div>
+</div>
+<h3>Com ho calculem</h3>
+<p>1. Calculem els impostos d'un any: IRPF (escala estatal i catalana del 2026), cotitzacions a la Seguretat Social (la teva part i la que paga l'empresa per tu, estimada a partir del sou brut), IVA estimat sobre el que gastes, impostos de la llum, del combustible i de les assegurances, IBI i tributs municipals.</p>
+<p>2. Repartim cada impost segons qui n'és el titular per llei: l'IRPF i l'IVA, al 50%; els impostos especials, 58% Generalitat i 42% Estat; la Seguretat Social, 100% Estat; l'IBI i les taxes, l'ajuntament.</p>
+<p>3. A la part de l'Estat hi apliquem la balança fiscal del 2022 del Departament d'Economia, pel mètode del flux monetari: Catalunya va aportar 77.742 M€ i en va rebre 56.650. El dèficit, 21.092 M€, és el 27,1% del que aporta. Amb el mètode de càrrega-benefici seria un 19,3%.</p>
+<p>Els costos del que es podria fer a Catalunya són de construcció o compra, no de manteniment. És una estimació, no una declaració de la renda: no inclou deduccions, l'impost de societats ni impostos puntuals com l'ITP. La part de la Generalitat també passa pel sistema de finançament, que té mecanismes d'anivellament; aquí no la comptem com a "no torna". Costos de referència: nou Hospital Trueta (700 M€), CAP nou (10 M€), escola bressol (2,7 M€), escola de primària (4 M€), tren de Rodalies (8,85 M€), km de línia nova de Rodalies (76,5 M€, a partir dels 5.200 M€ de la Línia Orbital Ferroviària per 68 km nous), ampliació del Prat (3.200 M€), línia 9 del metro (5.942 M€), habitatge públic (150.000 €), dessalinitzadora (290 M€).</p>
+<h3>Fonts</h3>
+<ul>
+<li><a href="https://static1.ara.cat/ara/public/content/file/original/2026/0227/12/annex-1-la-balanca-fiscal-de-catalunya-amb-l-administracio-central-pdf.pdf">Generalitat: Annex 1. La balança fiscal de Catalunya amb l'Administració central (2022)</a></li>
+<li><a href="https://naciodigital.cat/politica/es-cronifica-incompliment-estat-executa-nomes-45-inversions-previstes-catalunya-2023.html">Nació Digital: execució de les inversions 2023</a> · <a href="https://beteve.cat/economia/estat-executa-1321-milions-inversio-2025-catalunya/">Betevé / IGAE: inversió executada 2025</a></li>
+<li><a href="https://www.catalannews.com/politics/item/girona-health-campus-to-receive-700m-investment-and-be-ready-by-2031">Nou Trueta</a> · <a href="https://documents.dadesobertes.gencat.cat/acordsgovern/docs/SIG24ECF2084.pdf">CAPs nous</a> · <a href="https://beteve.cat/societat/noves-escoles-bressol-barcelona-curs-2023-2024/">Escoles bressol</a> · <a href="https://ebredigital.cat/?p=256547">Escoles</a> · <a href="https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transportes/Paginas/2022/151222-raquel-sanchez-plan-de-rodalies.aspx">Trens de Rodalies</a> · <a href="https://naciodigital.cat/societat/el-tren-orbital-la-futura-linia-de-rodalies-que-evitaria-barcelona.html">Línia Orbital</a> · <a href="https://www.aena.es/es/prensa/el-ministerio-de-transportes-y-movilidad-sostenible-y-la-generalitat-de---catalunya-dan-luz-verde-al-proyecto-de-aena-de-ampliacion-del-aeropuerto---josep-tarradellas-barcelona-el-prat.html">Prat</a> · <a href="https://en.ara.cat/business/926m-the-cost-of-finishing-metro-line-9_1_4403793.html">L9</a> · <a href="https://en.ara.cat/economy/the-fine-print-behind-the-government-s-big-housing-plan_1_5598859.amp.html">Habitatge</a> · <a href="https://www.3cat.cat/3catinfo/llum-veda-per-construir-les-dessaladores-tordera-2-i-foix-claus-contra-futures-sequeres/noticia-amp/3302498/">Dessalinitzadores</a></li>
+<li><a href="https://taxdown.es/irpf/tramos-tablas-cataluna">Escales de l'IRPF 2026</a> · <a href="https://www.cuatrecasas.com/es/spain/laboral/art/claves-orden-cotizacion-2026">Cotitzacions 2026</a></li>
+</ul>
+</details>
+</section>
+</div>
+</div>
+
+<style>
+.strip{position:fixed;top:0;left:0;right:0;z-index:30;transform:translateY(-110%);transition:transform .35s ease;background:linear-gradient(90deg,#0a3a2b,#0f6544);color:#fff;padding:10px 16px;display:flex;justify-content:center;flex-wrap:wrap;gap:2px 8px;font-size:14px;font-variant-numeric:tabular-nums}
+.strip.on{transform:none}.strip b{font-weight:700}
+</style>
+<div class="strip" id="strip" aria-hidden="true"><span>Des que has entrat (<span id="el2">0 s</span>) han marxat</span><b id="sess2">0 €</b></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=v=>Math.round(v).toLocaleString('ca-ES')+' €';
+const meur=v=>Math.round(v).toLocaleString('ca-ES')+' M€';
+const int=v=>Math.round(v).toLocaleString('ca-ES');
+const FMT={eur,meur,int,km:v=>int(v)+' km'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={sit:'a',hab:'l',cot:'0'};
+const val=(id,d=0)=>{const v=parseFloat($(id).value);return isNaN(v)||v<0?d:v};
+
+document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;
+  g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));sync();upd();
+}));
+function sync(){
+  $('gq').hidden=S.sit!=='t';$('gl').hidden=S.hab!=='l';$('gi').hidden=S.hab!=='p';$('gb').hidden=S.cot!=='1';
+  $('lsou').textContent=S.sit==='p'?'Pensió bruta, a l\u2019any':S.sit==='t'?'Rendiment net, a l\u2019any':'Sou brut, a l\u2019any';
+  $('hsou').textContent=S.sit==='p'?'Pensió mensual bruta × 14 pagues.':S.sit==='t'?'El que factures menys les despeses, abans d’IRPF.':'Abans d’impostos i de Seguretat Social.';
+}
+$('sou').addEventListener('input',()=>$('esou').hidden=true);
+let gastAuto=true;
+const upd=()=>{if(gastAuto)$('gast').value=Math.round(calc(false)/12)};
+$('frm').addEventListener('input',e=>{if(e.target.id==='gast'){gastAuto=e.target.value===''}else upd()});
+
+function count(el,to,fmt,dur=1400,cb){
+  if(reduce){el.textContent=FMT[fmt](to);cb&&cb();return}
+  const t0=performance.now();
+  const f=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=FMT[fmt](to*e);if(p<1)requestAnimationFrame(f);else cb&&cb()};
+  requestAnimationFrame(f);
+}
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return;const el=en.target;io.unobserve(el);
+  if(el.classList.contains('tile')){el.classList.add('in');const n=el.querySelector('.num');const u=n.dataset.u;setTimeout(()=>count(n,+n.dataset.v,u?'km':'int',1300),parseInt(el.style.transitionDelay)||0)}
+  else if(el.id==='bar1'){el.querySelectorAll('[data-w]').forEach(d=>d.style.width=d.dataset.w+'%')}
+  else if(el.dataset.c){count(el,+el.dataset.v,el.dataset.c)}
+}),{threshold:.3});
+
+const RATIO=21092/77742;
+const EST=[[12450,.095],[20200,.12],[35200,.15],[60000,.185],[300000,.225],[Infinity,.245]];
+const CAT=[[12500,.095],[22000,.125],[33000,.16],[53000,.19],[90000,.215],[120000,.235],[175000,.245],[Infinity,.255]];
+const esc=(b,s)=>{let t=0,p=0;for(const[l,r]of s){if(b<=p)break;t+=(Math.min(b,l)-p)*r;p=l}return t};
+const MAXB=5101.2*12;
+
+function calc(render=true){
+  const sit=S.sit,B=val('sou'),kids=Math.round(val('fills'));
+  let ssW=0,ssE=0,rend;
+  if(sit==='a'){ssW=Math.min(B,MAXB)*.065;ssE=Math.min(B,MAXB)*.315}
+  if(sit==='t'){ssW=val('quota',350)*12;const r=B-ssW;rend=r-Math.min(2000,Math.max(0,r)*.05)}
+  else{const r=B-ssW-2000;let red=0;if(r<=14852)red=7302;else if(r<=19747.5)red=7302-1.75*(r-14852);rend=r-red}
+  const BL=Math.max(0,rend);
+  const kd=[2400,2700,4000,4500];let mk=0;for(let i=0;i<kids;i++)mk+=kd[Math.min(i,3)]*.5;
+  const mn=Math.min(BL,5550+mk);
+  const irE=Math.max(0,esc(BL,EST)-esc(mn,EST)),irC=Math.max(0,esc(BL,CAT)-esc(mn,CAT));
+  const net=B-ssW-irE-irC;
+  const own=S.hab==='p',rent=S.hab==='l'?val('llog')*12:0;
+  const E=val('llum',90)*12,car=S.cot==='1',F=car?val('benz',80)*12:0,I=val('ass');
+  let G;
+  if(gastAuto){const sh=Math.min(.9,Math.max(.5,.95-net/150000));G=Math.max(0,net*sh-rent-E-F-I)}
+  else G=val('gast')*12;
+  if(!render)return G;
+  const ivaG=G*(.25*.07/1.07+.15*.1/1.1+.4*.21/1.21);
+  const ivaE=E*21/121,P=E/1.21,iee=P*.0486,ivpee=P*.025;
+  const ivaF=F*21/121,ieh=F/1.55*.43,ips=I*.08/1.08;
+  const ibi=own?val('ibi',500):0,mun=(car?80:0)+90,canon=Math.max(1,val('pers',2))*35;
+  const iva=ivaG+ivaE+ivaF;
+  const rows=[['IRPF',irE,irC,0],...(ssW?[[sit==='t'?'Quota d’autònom':'Seguretat Social (la teva part)',ssW,0,0]]:[]),...(ssE?[['Seguretat Social (part de l’empresa)',ssE,0,0]]:[]),
+    ['IVA',iva/2,iva/2,0],...(ieh?[['Impost sobre hidrocarburs',ieh*.42,ieh*.58,0]]:[]),
+    ['Impost sobre l’electricitat',0,iee,0],['Impost sobre la producció elèctrica',ivpee,0,0],...(ips?[['Impost sobre assegurances',ips,0,0]]:[]),
+    ['Cànon de l’aigua',0,canon,0],...(own?[['IBI',0,0,ibi]]:[]),['Taxes municipals'+(car?' i vehicle':''),0,0,mun]];
+  if(render==='lost')return rows.reduce((a,r)=>a+r[1],0)*RATIO;
+  let sE=0,sC=0,sA=0;
+  $('tb').innerHTML=rows.map(([k,e,c,a])=>{sE+=e;sC+=c;sA+=a;return `<tr><td>${k}</td><td data-l="Total">${eur(e+c+a)}</td><td data-l="Estat">${e?eur(e):''}</td><td data-l="Generalitat">${c?eur(c):''}</td><td data-l="Ajuntament">${a?eur(a):''}</td></tr>`}).join('');
+  const tot=sE+sC+sA,lost=sE*RATIO,pc=v=>tot?v/tot*100:0;
+  $('tf').innerHTML=`<tr><td>Total</td><td data-l="Total">${eur(tot)}</td><td data-l="Estat">${eur(sE)}</td><td data-l="Generalitat">${eur(sC)}</td><td data-l="Ajuntament">${eur(sA)}</td></tr>`;
+  const it=[['Estat',sE,'#ffffff'],['Generalitat',sC,'rgba(255,255,255,.6)'],['Ajuntament',sA,'rgba(255,255,255,.35)']];
+  $('bar1').innerHTML=it.map(([,v,c])=>`<div data-w="${pc(v)}" style="background:${c}"></div>`).join('');
+  $('leg1').innerHTML=it.map(([k,v,c])=>`<span><i style="background:${c}"></i><b class="num" data-c="eur" data-v="${v}">0 €</b> ${k}</span>`).join('');
+  $('leg1').querySelectorAll('[data-c]').forEach(n=>io.observe(n));
+  $('tot').dataset.v=tot;$('tot').textContent='0 €';
+  const dec=v=>v.toFixed(1).replace('.',',').replace(',0','');
+  const food=G*.25/52;
+  $('peq').textContent=rent?`Equival a ${dec(lost/(rent/12))} mesos del teu lloguer.`:(food>0?`Equival a ${Math.round(lost/food)} setmanes de compra al súper.`:'');
+  $('life').classList.remove('on');$('life').textContent=`En 10 anys de feina: ${eur(lost*10)}`;
+  count($('lost'),lost,'eur',1800);setTimeout(()=>$('life').classList.add('on'),reduce?0:1850);
+  io.observe($('tot'));io.observe($('bar1'));
+}
+
+const ICO={h:'<path d="M4 21V7l8-4 8 4v14"/><path d="M12 8v6M9 11h6"/><path d="M9 21v-4h6v4"/>',c:'<path d="M3 21V10l9-6 9 6v11"/><path d="M12 12v5M9.5 14.5h5"/>',b:'<circle cx="12" cy="8" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2"/>',e:'<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c0 1 2.5 3 5 3s5-2 5-3v-5"/>',t:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/>',a:'<path d="M2 16l20-6-2-2-7 2-6-6H5l3 7-4 1-2-2H1l1 6z"/>',m:'<rect x="6" y="3" width="12" height="15" rx="3"/><path d="M6 10h12M9 21l1-3M15 21l-1-3"/>',k:'<path d="M7 21L10 3M17 21L14 3M8.5 15h7M9.2 10h5.6M9.8 6h4.4"/>',v:'<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6M8 11h2M14 11h2"/>',d:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/>'};
+const KM=5200/68;
+const PK={1:[['h',3,700,'hospitals com el nou Trueta'],['c',135,10,'CAPs nous'],['b',450,2.7,'escoles bressol noves'],['e',300,4,'escoles de primària noves'],['t',100,8.85,'trens nous per a Rodalies'],['k',68,KM,'km nous de la xarxa de Rodalies','km'],['a',1,3200,'ampliació de l’aeroport del Prat'],['m',1,5942,'línia 9 del metro sencera']],
+10:[['v',500000,.15,'habitatges públics nous'],['h',30,700,'hospitals com el nou Trueta'],['c',1000,10,'CAPs nous'],['b',3500,2.7,'escoles bressol noves'],['e',2750,4,'escoles de primària noves'],['t',720,8.85,'trens nous per a Rodalies'],['k',553,KM,'km nous de la xarxa de Rodalies','km'],['m',5,5942,'línies de metro com la L9'],['d',10,290,'dessalinitzadores com la Tordera II'],['a',1,3200,'ampliació de l’aeroport del Prat']]};
+const uc=(u,km)=>(u<1?Math.round(u*1e6).toLocaleString('ca-ES')+' €':u.toLocaleString('ca-ES',{maximumFractionDigits:2})+' M€')+(km?' per km':' cadascun');
+const fs=(n,u)=>{const L=n.toLocaleString('ca-ES').length+(u?3:0);return L<=4?'clamp(30px,6vw,44px)':L<=6?'clamp(24px,5vw,36px)':'clamp(20px,4.2vw,30px)'};
+function packs(){
+  for(const y of[1,10]){const g=$('pk'+y).querySelector('.grid');
+    g.innerHTML=PK[y].map(([i,n,c,t,u])=>`<div class="tile"><div class="tt"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[i]}</svg></span><span class="num" data-v="${n}" data-u="${u||''}">0</span></div><p>${t}</p><div class="cost">${meur(n*c)} · ${n>1?uc(c,u):'cost total'}</div></div>`).join('');
+    const sum=PK[y].reduce((a,[,n,c])=>a+n*c,0);$('pk'+y).querySelector('.psum').innerHTML=`Suma de tots els impostos que se\u2019n van a Espanya i no tornen a Catalunya ${y===1?'en 1 any':'en 10 anys'}: <b>${meur(sum)}</b>`;
+    g.querySelectorAll('.tile').forEach((x,j)=>{x.style.transitionDelay=(j%3*90)+'ms';io.observe(x)});}
+}
+$('frm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!(val('sou')>0)){$('esou').hidden=false;$('sou').focus();return}
+  const btn=$('frm').querySelector('.go');btn.textContent='Calculant\u2026';btn.disabled=true;
+  setTimeout(()=>{btn.textContent='Calcula';btn.disabled=false;
+    $('out').hidden=false;calc();packs();
+    requestAnimationFrame(()=>{const y=$('res').getBoundingClientRect().top+window.scrollY-12;
+      try{window.scrollTo({top:y,behavior:reduce?'auto':'smooth'})}catch(_){window.scrollTo(0,y)}
+      setTimeout(()=>{if(Math.abs($('res').getBoundingClientRect().top)>80){$('res').scrollIntoView(true)}},700)});
+  },reduce?0:650);
+});
+const PER=21092e6/31536000,T0=Date.now();
+const dur=s=>{s=Math.floor(s);const m=Math.floor(s/60),r=s%60;return m?`${m} min ${String(r).padStart(2,'0')} s`:`${r} s`};
+function tick(){const now=Date.now(),sec=(now-T0)/1000,n=new Date(),y0=new Date(n.getFullYear(),0,1);
+  $('sess').textContent=eur(sec*PER);$('el').textContent=dur(sec);$('year').textContent=eur((n-y0)/1000*PER);
+  $('sess2').textContent=eur(sec*PER);$('el2').textContent=dur(sec);}
+tick();setInterval(tick,1000);
+function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=!$('out').hidden;
+  const formIn=f.top<vh-80&&f.bottom>120;const resIn=shown&&$('res').getBoundingClientRect().top<vh-60;
+  $('strip').classList.toggle('on',shown&&$('res').getBoundingClientRect().bottom<0);}
+addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
+sync();upd();
+}
+</script>
+</body>
+</html>
