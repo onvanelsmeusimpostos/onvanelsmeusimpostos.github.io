@@ -35,6 +35,7 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.03em;font-we
 .seg button{flex:1;border:0;background:transparent;color:var(--ink);font:500 15px "Instrument Sans",sans-serif;padding:8px 6px;border-radius:999px;min-height:44px;cursor:pointer;transition:background .2s}
 .seg button[aria-pressed=true]{background:linear-gradient(135deg,#0a3a2b,#0f6a47 60%,#2f9a5c);color:#fff}
 .inp{position:relative}.inp input{font:500 18px "Instrument Sans",sans-serif;padding:11px 70px 11px 16px;border:1px solid transparent;border-radius:16px;background:var(--tile);color:var(--ink);min-height:50px;width:100%}
+.inp input::placeholder{color:var(--faint);opacity:.75}
 .inp::after{content:attr(data-u);position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:14px;pointer-events:none}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .hint{font-size:12px;color:var(--faint);margin-top:4px}
@@ -60,17 +61,18 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 </header>
 <form class="sheet" id="frm" novalidate style="margin-top:-46px;position:relative">
 <div class="grp"><span class="lab">Situació</span><div class="seg" data-k="sit"><button type="button" data-v="a" aria-pressed="true">Assalariat</button><button type="button" data-v="t" aria-pressed="false">Autònom</button><button type="button" data-v="p" aria-pressed="false">Pensionista</button></div></div>
-<div class="grp"><label class="lab" for="sou" id="lsou">Sou brut, a l'any</label><div class="inp" data-u="€/any"><input id="sou" type="number" inputmode="decimal" min="0" value="30000"></div><div class="hint" id="hsou">Abans d'impostos i de Seguretat Social.</div><p class="err" id="esou" hidden>Escriu els teus ingressos.</p></div>
-<div class="grp" id="gq" hidden><label class="lab" for="quota">Quota d'autònom, al mes</label><div class="inp" data-u="€/mes"><input id="quota" type="number" inputmode="decimal" min="0" value="350"></div></div>
-<div class="row2 grp"><div><label class="lab" for="pers">Persones a casa</label><div class="inp" data-u=""><input id="pers" type="number" inputmode="numeric" min="1" value="2"></div></div><div><label class="lab" for="fills">Fills a càrrec</label><div class="inp" data-u=""><input id="fills" type="number" inputmode="numeric" min="0" value="0"></div></div></div>
+<div class="grp"><label class="lab" for="sou" id="lsou">Sou brut, a l'any</label><div class="inp" data-u="€/any"><input id="sou" type="number" inputmode="decimal" min="0" placeholder="30000"></div><div class="hint" id="hsou">Abans d'impostos i de Seguretat Social.</div><p class="err" id="esou" hidden>Escriu el teu sou per poder calcular.</p></div>
+<div class="grp" id="gq" hidden><label class="lab" for="quota">Quota d'autònom, al mes</label><div class="inp" data-u="€/mes"><input id="quota" type="number" inputmode="decimal" min="0" placeholder="350"></div></div>
+<div class="row2 grp"><div><label class="lab" for="pers">Persones a casa</label><div class="inp" data-u=""><input id="pers" type="number" inputmode="numeric" min="1" placeholder="2"></div></div><div><label class="lab" for="fills">Fills a càrrec</label><div class="inp" data-u=""><input id="fills" type="number" inputmode="numeric" min="0" placeholder="0"></div></div></div>
 <div class="grp"><span class="lab">Habitatge</span><div class="seg" data-k="hab"><button type="button" data-v="l" aria-pressed="true">Lloguer</button><button type="button" data-v="p" aria-pressed="false">Propietat</button><button type="button" data-v="c" aria-pressed="false">Família</button></div>
-<div id="gl" style="margin-top:10px"><label class="lab" for="llog">Lloguer, al mes</label><div class="inp" data-u="€/mes"><input id="llog" type="number" inputmode="decimal" min="0" value="900" aria-label="Lloguer mensual"></div></div>
-<div id="gi" style="margin-top:10px" hidden><label class="lab" for="ibi">IBI, a l'any</label><div class="inp" data-u="€/any"><input id="ibi" type="number" inputmode="decimal" min="0" value="500" aria-label="IBI anual"></div></div></div>
-<div class="row2 grp"><div><label class="lab" for="llum">Llum i gas, al mes</label><div class="inp" data-u="€/mes"><input id="llum" type="number" inputmode="decimal" min="0" value="90"></div></div><div><label class="lab" for="ass">Assegurances, a l'any</label><div class="inp" data-u="€/any"><input id="ass" type="number" inputmode="decimal" min="0" value="400"></div></div></div>
+<div id="gl" style="margin-top:10px"><label class="lab" for="llog">Lloguer, al mes</label><div class="inp" data-u="€/mes"><input id="llog" type="number" inputmode="decimal" min="0" aria-label="Lloguer mensual" placeholder="900"></div></div>
+<div id="gi" style="margin-top:10px" hidden><label class="lab" for="ibi">IBI, a l'any</label><div class="inp" data-u="€/any"><input id="ibi" type="number" inputmode="decimal" min="0" aria-label="IBI anual" placeholder="500"></div></div></div>
+<div class="row2 grp"><div><label class="lab" for="llum">Llum i gas, al mes</label><div class="inp" data-u="€/mes"><input id="llum" type="number" inputmode="decimal" min="0" placeholder="90"></div></div><div><label class="lab" for="ass">Assegurances, a l'any</label><div class="inp" data-u="€/any"><input id="ass" type="number" inputmode="decimal" min="0" placeholder="400"></div></div></div>
 <div class="grp"><span class="lab">Tens cotxe o moto?</span><div class="seg" data-k="cot"><button type="button" data-v="1" aria-pressed="false">Sí</button><button type="button" data-v="0" aria-pressed="true">No</button></div>
-<div id="gb" style="margin-top:10px" hidden><label class="lab" for="benz">Combustible (benzina o gasoil), al mes</label><div class="inp" data-u="€/mes"><input id="benz" type="number" inputmode="decimal" min="0" value="80" aria-label="Combustible al mes (benzina o gasoil)"></div></div></div>
+<div id="gb" style="margin-top:10px" hidden><label class="lab" for="benz">Combustible (benzina o gasoil), al mes</label><div class="inp" data-u="€/mes"><input id="benz" type="number" inputmode="decimal" min="0" aria-label="Combustible al mes (benzina o gasoil)" placeholder="80"></div></div></div>
 <div class="grp"><label class="lab" for="gast">Altres despeses al mes (súper, roba, oci…)</label><div class="inp" data-u="€/mes"><input id="gast" type="number" inputmode="decimal" min="0"></div><div class="hint">L'estimem a partir del teu sou. Canvia-la si saps la teva.</div></div>
 <button class="go" type="submit">Calcula</button>
+<p class="hint" style="text-align:center;margin-top:12px">Les dades només es desen en aquest dispositiu. <button type="button" id="clr" style="background:none;border:0;padding:0;font:inherit;color:var(--green);text-decoration:underline;cursor:pointer">Esborra les meves dades</button></p>
 </form>
 
 <style>
@@ -181,11 +183,11 @@ const int=v=>Math.round(v).toLocaleString('ca-ES');
 const FMT={eur,meur,int,km:v=>int(v)+' km'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S={sit:'a',hab:'l',cot:'0'};
-const val=(id,d=0)=>{const v=parseFloat($(id).value);return isNaN(v)||v<0?d:v};
+const val=(id,d=0)=>{const el=$(id);let v=parseFloat(el.value);if(el.value.trim()==='')v=parseFloat(el.placeholder);return isNaN(v)||v<0?d:v};
 
 document.querySelectorAll('.seg[data-k]').forEach(g=>g.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;S[g.dataset.k]=b.dataset.v;
-  g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));sync();upd();
+  g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));sync();upd();save();
 }));
 function sync(){
   $('gq').hidden=S.sit!=='t';$('gl').hidden=S.hab!=='l';$('gi').hidden=S.hab!=='p';$('gb').hidden=S.cot!=='1';
@@ -194,8 +196,8 @@ function sync(){
 }
 $('sou').addEventListener('input',()=>$('esou').hidden=true);
 let gastAuto=true;
-const upd=()=>{if(gastAuto)$('gast').value=Math.round(calc(false)/12)};
-$('frm').addEventListener('input',e=>{if(e.target.id==='gast'){gastAuto=e.target.value===''}else upd()});
+const upd=()=>{gastAuto=$('gast').value.trim()==='';const g=gastAuto;gastAuto=true;$('gast').placeholder=String(Math.round(calc(false)/12));gastAuto=g};
+$('frm').addEventListener('input',()=>{upd();save()});
 
 function count(el,to,fmt,dur=1400,cb){
   if(reduce){el.textContent=FMT[fmt](to);cb&&cb();return}
@@ -274,7 +276,7 @@ function packs(){
 }
 $('frm').addEventListener('submit',e=>{
   e.preventDefault();
-  if(!(val('sou')>0)){$('esou').hidden=false;$('sou').focus();return}
+  if(!(parseFloat($('sou').value)>0)){$('esou').hidden=false;$('sou').focus();return}
   const btn=$('frm').querySelector('.go');btn.textContent='Calculant\u2026';btn.disabled=true;
   setTimeout(()=>{btn.textContent='Calcula';btn.disabled=false;
     $('out').hidden=false;calc();packs();
@@ -293,7 +295,17 @@ function chrome(){const f=$('frm').getBoundingClientRect(),vh=innerHeight,shown=
   const formIn=f.top<vh-80&&f.bottom>120;const resIn=shown&&$('res').getBoundingClientRect().top<vh-60;
   $('strip').classList.toggle('on',shown&&$('res').getBoundingClientRect().bottom<0);}
 addEventListener('scroll',chrome,{passive:true});addEventListener('resize',chrome);setInterval(chrome,600);
-sync();upd();
+const KEY='onvanelsmeusimpostos-v1',IDS=['sou','quota','pers','fills','llog','ibi','llum','ass','benz','gast'];
+function save(){try{const d={S};IDS.forEach(i=>d[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+  IDS.forEach(i=>{if(typeof d[i]==='string')$(i).value=d[i]});
+  if(d.S)for(const k of['sit','hab','cot'])if(d.S[k]){S[k]=d.S[k];document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(o=>o.setAttribute('aria-pressed',o.dataset.v===S[k]))}
+}catch(_){}}
+$('clr').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(_){}
+  IDS.forEach(i=>$(i).value='');Object.assign(S,{sit:'a',hab:'l',cot:'0'});
+  for(const k of['sit','hab','cot'])document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(o=>o.setAttribute('aria-pressed',o.dataset.v===S[k]));
+  $('out').hidden=true;sync();upd();window.scrollTo({top:0,behavior:'smooth'})});
+load();sync();upd();
 }
 </script>
 </body>
