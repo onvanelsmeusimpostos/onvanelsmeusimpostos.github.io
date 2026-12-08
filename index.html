@@ -64,6 +64,13 @@ input:focus,.seg button:focus-visible,.go:focus-visible,summary:focus-visible{ou
 .clk-l{font-size:14px;opacity:.88}.clk-l b{font-variant-numeric:tabular-nums}
 .clk-n{font-size:clamp(40px,10vw,64px);font-weight:600;letter-spacing:-.04em;line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .clk-y{font-size:clamp(22px,5vw,30px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.sheet4{margin-top:16px}.sheet4 .ph{margin:0}.sheet4 .stat .num{color:#00807d;font-size:clamp(34px,9vw,48px);letter-spacing:-.03em;margin:2px 0 6px}.sheet4 .stat.wide{grid-column:1/-1}.sheet4 .stat .small{font-size:14px;color:var(--mute)}
+.shlow{background:transparent;color:var(--green);border:1.5px solid var(--green);border-radius:999px;font:600 15px "Instrument Sans",sans-serif;padding:8px 22px;min-height:40px;cursor:pointer}
+.sheet3{position:relative}.shpos{position:absolute;right:4px;top:2px}
+.tx{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}.tx th{font-size:10.5px;font-weight:500;color:var(--mute);text-align:right;padding:6px 0 6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tx th:first-child,.tx td:first-child{text-align:left;padding-left:0}
+.tx td{text-align:right;padding:7px 0 7px 4px;border-bottom:1px solid var(--line);white-space:nowrap}.tx td:first-child{white-space:normal}.tx .nil{color:var(--faint)}.tx .nt{color:var(--green);font-weight:600}.tx tfoot td{font-weight:600;border-bottom:0;padding-top:9px}
+@media(max-width:380px){.tx{font-size:10.5px}.tx th{font-size:9.5px}.tx td,.tx th{padding-left:3px}}
+.txn{margin:10px 0 0;font-size:14px;color:var(--ink)!important}
 .tiny{font-size:12px;opacity:.65;margin-top:12px}
 </style>
 <header class="top breath" style="animation-delay:-3s">
@@ -173,27 +180,29 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 <div class="clk-y" id="year">0 €</div>
 <div class="tiny">A ritme mitjà de 669 € per segon. Dèficit fiscal del 2022, mètode del flux monetari.</div>
 </div>
+</div>
 </section>
-<section class="share">
-<p class="share-t">Que ho sàpiga tothom</p>
-<button class="go" type="button" data-share style="max-width:360px">Comparteix-ho</button>
+<section class="sheet sheet4">
+<h2 class="ph">I el que es promet, no s'inverteix</h2>
+<p class="ptot">De la inversió que l'Estat va pressupostar el 2023, en va executar:</p>
+<div class="grid">
+<div class="stat"><div class="num">45%</div><div class="small">a Catalunya</div></div>
+<div class="stat"><div class="num">165%</div><div class="small">a Madrid</div></div>
+<div class="stat wide"><div class="small">Inversió executada el 2025</div><div class="num">1.321 M€</div><div class="small">a Catalunya, davant de 3.218 M€ a Madrid</div></div>
+</div>
 </section>
 <section class="sheet sheet3">
+<button class="shlow shpos" type="button" data-share>Comparteix</button>
 
 <details class="more"><summary>Com ho calculem</summary>
-<h3>Impost per impost</h3>
-<table class="stack"><thead><tr><th>Impost</th><th>Total</th><th>Estat</th><th>Generalitat</th><th>Ajuntament</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
-<h3>I el que es promet, no s'inverteix</h3>
-<p>La balança fiscal ja compta la despesa feta, no la promesa. Però la distància entre el que l'Estat pressuposta i el que executa explica part del problema.</p>
-<div class="cards">
-<div class="stat"><div class="small">Execució de la inversió prevista, 2023</div><div class="num">45%</div><div class="small">a Catalunya</div></div>
-<div class="stat"><div class="small">Execució de la inversió prevista, 2023</div><div class="num">165%</div><div class="small">a Madrid (sense radials)</div></div>
-<div class="stat"><div class="small">Inversió executada el 2025</div><div class="num">1.321 M€</div><div class="small">a Catalunya, menys de la meitat que a Madrid (3.218 M€)</div></div>
-</div>
+<h3>El teu càlcul, impost per impost</h3>
+<table class="tx"><thead><tr><th>Impost</th><th>Total</th><th>Estat</th><th>Generalitat</th><th>Ajuntament</th><th>No torna</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+<p class="txn" id="txn"></p>
 <h3>Com ho calculem</h3>
 <p>1. Calculem els impostos d'un any: IRPF (escala estatal i catalana del 2026), cotitzacions a la Seguretat Social (la teva part i la que paga l'empresa per tu, estimada a partir del sou brut), IVA estimat sobre el que gastes, impostos de la llum, del combustible i de les assegurances, IBI i tributs municipals.</p>
 <p>2. Repartim cada impost segons qui n'és el titular per llei: l'IRPF i l'IVA, al 50%; els impostos especials, 58% Generalitat i 42% Estat; la Seguretat Social, 100% Estat; l'IBI i les taxes, l'ajuntament.</p>
 <p>3. A la part de l'Estat hi apliquem la balança fiscal del 2022 del Departament d'Economia, pel mètode del flux monetari: Catalunya va aportar 77.742 M€ i en va rebre 56.650. El dèficit, 21.092 M€, és el 27,1% del que aporta. Amb el mètode de càrrega-benefici seria un 19,3%.</p>
+<p>La balança fiscal ja compta la despesa feta, no la promesa. Però la distància entre el que l'Estat pressuposta i el que executa explica part del problema.</p>
 <p>Els costos del que es podria fer a Catalunya són de construcció o compra, no de manteniment. És una estimació, no una declaració de la renda: no inclou deduccions, l'impost de societats ni impostos puntuals com l'ITP. La part de la Generalitat també passa pel sistema de finançament, que té mecanismes d'anivellament; aquí no la comptem com a "no torna". Costos de referència: nou Hospital Trueta (700 M€), CAP nou (10 M€), escola bressol (2,7 M€), escola de primària (4 M€), tren de Rodalies (8,85 M€), km de línia nova de Rodalies (76,5 M€, a partir dels 5.200 M€ de la Línia Orbital Ferroviària per 68 km nous), ampliació del Prat (3.200 M€), línia 9 del metro (5.942 M€), habitatge públic (150.000 €), dessalinitzadora (290 M€).</p>
 <h3>Fonts</h3>
 <ul>
@@ -293,9 +302,11 @@ function calc(render=true){
     ['Cànon de l’aigua',0,canon,0],...(own?[['IBI',0,0,ibi]]:[]),['Taxes municipals'+(car?' i vehicle':''),0,0,mun]];
   if(render==='lost')return rows.reduce((a,r)=>a+r[1],0)*RATIO;
   let sE=0,sC=0,sA=0;
-  $('tb').innerHTML=rows.map(([k,e,c,a])=>{sE+=e;sC+=c;sA+=a;return `<tr><td>${k}</td><td data-l="Total">${eur(e+c+a)}</td><td data-l="Estat">${e?eur(e):''}</td><td data-l="Generalitat">${c?eur(c):''}</td><td data-l="Ajuntament">${a?eur(a):''}</td></tr>`}).join('');
+  const SN={'Seguretat Social (la teva part)':'Seg. Social (tu)','Seguretat Social (part de l’empresa)':'Seg. Social (empresa)','Impost sobre l’electricitat':'Electricitat','Impost sobre la producció elèctrica':'Producció elèctrica','Impost sobre assegurances':'Assegurances','Impost sobre hidrocarburs':'Hidrocarburs'};
+  const z=v=>v?eur(v):'<span class="nil">–</span>';
+  $('tb').innerHTML=rows.map(([k,e,c,a])=>{sE+=e;sC+=c;sA+=a;return `<tr><td>${SN[k]||k}</td><td>${eur(e+c+a)}</td><td>${z(e)}</td><td>${z(c)}</td><td>${z(a)}</td><td class="nt">${z(e*RATIO)}</td></tr>`}).join('');
   const tot=sE+sC+sA,lost=sE*RATIO,pc=v=>tot?v/tot*100:0;
-  $('tf').innerHTML=`<tr><td>Total</td><td data-l="Total">${eur(tot)}</td><td data-l="Estat">${eur(sE)}</td><td data-l="Generalitat">${eur(sC)}</td><td data-l="Ajuntament">${eur(sA)}</td></tr>`;
+  $('tf').innerHTML=`<tr><td>Total</td><td>${eur(tot)}</td><td>${eur(sE)}</td><td>${eur(sC)}</td><td>${eur(sA)}</td><td class="nt">${eur(lost)}</td></tr>`;$('txn').textContent=`Dels ${eur(sE)} que van a l’Estat, no torna el ${(RATIO*100).toFixed(1).replace('.',',')}%: ${eur(lost)}.`;
   const ivaR=rows.filter(r=>!/IRPF|Seguretat|autònom/.test(r[0])).reduce((a,r)=>a+r[1],0);
   const pct=(RATIO*100).toFixed(1).replace('.',',');
   const L=(k,v,n='',c='')=>`<div${c?` class="${c}"`:''}><span>${k}${n?`<small>${n}</small>`:''}</span><span>${v}</span></div>`;
