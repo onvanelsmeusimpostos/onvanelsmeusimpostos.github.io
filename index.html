@@ -195,7 +195,7 @@ th{font-size:12px;color:var(--mute);font-weight:500}tfoot td{font-weight:600;bor
 <button class="shlow shpos" type="button" data-share>Comparteix</button>
 
 <details class="more"><summary>Com ho calculem</summary>
-<h3>El teu càlcul, impost per impost</h3>
+<h3>El teu càlcul d’un any, impost per impost</h3>
 <table class="tx"><thead><tr><th>Impost</th><th>Total</th><th>Estat</th><th>Generalitat</th><th>Ajuntament</th><th>No torna</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
 <p class="txn" id="txn"></p>
 <h3>Com ho calculem</h3>
@@ -306,7 +306,7 @@ function calc(render=true){
   const z=v=>v?eur(v):'<span class="nil">–</span>';
   $('tb').innerHTML=rows.map(([k,e,c,a])=>{sE+=e;sC+=c;sA+=a;return `<tr><td>${SN[k]||k}</td><td>${eur(e+c+a)}</td><td>${z(e)}</td><td>${z(c)}</td><td>${z(a)}</td><td class="nt">${z(e*RATIO)}</td></tr>`}).join('');
   const tot=sE+sC+sA,lost=sE*RATIO,pc=v=>tot?v/tot*100:0;
-  $('tf').innerHTML=`<tr><td>Total</td><td>${eur(tot)}</td><td>${eur(sE)}</td><td>${eur(sC)}</td><td>${eur(sA)}</td><td class="nt">${eur(lost)}</td></tr>`;$('txn').textContent=`Dels ${eur(sE)} que van a l’Estat, no torna el ${(RATIO*100).toFixed(1).replace('.',',')}%: ${eur(lost)}.`;
+  $('tf').innerHTML=`<tr><td>Total</td><td>${eur(tot)}</td><td>${eur(sE)}</td><td>${eur(sC)}</td><td>${eur(sA)}</td><td class="nt">${eur(lost)}</td></tr>`;$('txn').textContent=`Dels ${eur(sE)} que pagues cada any a l’Estat, no en torna el ${(RATIO*100).toFixed(1).replace('.',',')}%, és a dir, ${eur(lost)}. Ho calculem segons la balança fiscal de Catalunya del 2022, publicada per la Generalitat (mètode del flux monetari).`;
   const ivaR=rows.filter(r=>!/IRPF|Seguretat|autònom/.test(r[0])).reduce((a,r)=>a+r[1],0);
   const pct=(RATIO*100).toFixed(1).replace('.',',');
   const L=(k,v,n='',c='')=>`<div${c?` class="${c}"`:''}><span>${k}${n?`<small>${n}</small>`:''}</span><span>${v}</span></div>`;
